@@ -191,6 +191,12 @@ Works with Kirby 5.0
 - The field is now a Kirby 6 field class and the Panel components were updated for Vue 3
 - vue-nestable was ported to Vue 3 and is bundled with the plugin
 
+## What's new in version 6.1?
+
+- New options `drafts` and `pick_drafts` for links to draft pages (see "Draft pages")
+- The `levels` option works again in the Panel
+- Links to deleted pages no longer cause an error
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
