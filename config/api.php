@@ -34,9 +34,16 @@ return function () {
             $data=null;
           }
         }
-        if (($data != null) && $data->hasChildren()) {
+        // Option 'chrisbeluga.navigation.pick_drafts': offer draft pages as well
+        // (marked in the dialog), e.g. a draft parent page of test pages.
+        $pick_drafts=option('chrisbeluga.navigation.pick_drafts', false) === true;
+        $list=null;
+        if ($data != null) {
+          $list=$pick_drafts ? $data->childrenAndDrafts() : $data->children();
+        }
+        if (($list != null) && $list->isNotEmpty()) {
           if ($getData) {
-            foreach ($data->children()->first()->parents()->flip() as $parent) {
+            foreach ($list->first()->parents()->flip() as $parent) {
               if ($multilang && ($parent->content($language_code)->title()->value() != null)) {
                 $title=$parent->content($language_code)->title()->value();
               }
@@ -50,7 +57,7 @@ return function () {
             }
           }
 
-          foreach ($data->children() as $item) {
+          foreach ($list as $item) {
             $title = $item->title()->value();
             if ($multilang && ($item->content($language_code)->title()->value() != null)) {
               $title=$item->content($language_code)->title()->value();
@@ -69,7 +76,8 @@ return function () {
               'children' => [],
               'target' => '',
               // Temporary helper values that will not be saved
-              'count' => $item->index()->count(),
+              'count' => $item->index($pick_drafts)->count(),
+              'isDraft' => $item->isDraft(),
             ]);
           }
         }

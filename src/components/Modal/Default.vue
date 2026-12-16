@@ -32,7 +32,7 @@
           v-bind:key="item.uuid"
           v-bind:item="item">
         <template v-slot:text>
-          <span class="k-menu-text">{{ item[langkey('page_title')] }}</span>
+          <span class="k-menu-text">{{ item[langkey('page_title')] }}<template v-if="item.isDraft"> ({{ $t('page.status.draft') }})</template></span>
         </template>
 
         <template v-slot:fetch>

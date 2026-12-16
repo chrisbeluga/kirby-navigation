@@ -163,6 +163,22 @@ For example, if you want to customize the 'target' value of your links, then set
 
 If you want to add an anchor value to your 'Kirby page' links, for example to have an URL such as /en/contact#locations, set 'chrisbeluga.navigation.edit_anchor' to TRUE. You can enter 'locations' as anchor, and '#locations' will be appended to the page URL of the link.
 
+### Draft pages
+
+Two more options decide how links to draft pages are handled (a link counts as a draft when its page or one of the page's parents is a draft):
+
+```php
+return [
+  'chrisbeluga.navigation' => [
+    'drafts'      => 'show',  // 'show', 'auth' or 'hide'
+    'pick_drafts' => false,
+  ],
+];
+```
+
+- `drafts`: `'show'` (default) outputs draft links like any other link. `'auth'` outputs them only for logged-in users, so visitors do not see links to pages that would answer with a 404. `'hide'` never outputs them. A hidden link takes its child links with it. Applies to `toNavigationArray()`, `toNavigationMarkup()` and `toNavigationStructure()`; every page link also gets `isDraft`, e.g. to mark draft links for editors.
+- `pick_drafts`: when `true`, the page browser in the Panel also lists draft pages (marked as draft), so a draft page, e.g. the parent of some test pages, can be added to the menu directly.
+
 If you use the recommended way to output the navigation markup from your template (such as $site->navigation()->toNavigationMarkup() in case of a field called 'navigation'), then any target, class and anchor values will be included automatically in the generated markup.
 
 ## What's new in version 5.0?
