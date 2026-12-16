@@ -106,11 +106,13 @@ $refresh_item = function($item) use (&$refresh_item) {
 
       // Adjust the old url to the current site url using the latest known 'id' value
       if ($multilang) {
-        kirby()->currentLanguage()->url() . '/' . $item['id'];
+        $item[$language_code . '_page_url']=rtrim(kirby()->currentLanguage()->url(), '/') . '/' . $item['id'];
       }
       else {
         $item[$language_code . '_page_url']=Uri::current(['path' => $item['id'], 'query' => '',])->toString();
       }
+      // Keep the last known title, if any
+      $item[$language_code . '_page_title'] ??= '';
     }
     // if no translation exists yet, add default values
     if (!isset($item[$language_code . '_link_text'])) {
