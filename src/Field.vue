@@ -481,7 +481,7 @@ export default {
       return this.navigation
     },
     computed_levels() {
-      if (this.levels && parseInt(this.levels) && (parseInt(this.levels)<1)) {
+      if (this.levels && parseInt(this.levels) && (parseInt(this.levels)>=1)) {
         return parseInt(this.levels);
       }
       return 10;
