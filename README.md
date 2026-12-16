@@ -184,6 +184,12 @@ If you use the recommended way to output the navigation markup from your templat
 
 Works with Kirby 5.0
 
+## What's new in version 5.1?
+
+- New options `drafts` and `pick_drafts` for links to draft pages (see "Draft pages")
+- The `levels` option works again in the Panel
+- Links to deleted pages no longer cause an error
+
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
