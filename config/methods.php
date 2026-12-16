@@ -9,10 +9,47 @@ return [
     require __DIR__ . '/../includes/refresh_item.inc.php';
     $items=$refresh_items($field->yaml(), $field->key(), $field->model());
     $lang_code=kirby()->languages()->isNotEmpty() ? kirby()->language()->code() : 'default';
-      
+
+    // Links to draft pages (the page itself or one of its parents is a draft).
+    // Option 'chrisbeluga.navigation.drafts':
+    // - 'show' (default): output them like any other link
+    // - 'auth': output them only for logged-in users (visitors get a 404 there anyway)
+    // - 'hide': never output them
+    // A hidden item takes its child items with it.
+    $drafts=option('chrisbeluga.navigation.drafts', 'show');
+    $show_drafts=$drafts==='show' || ($drafts==='auth' && kirby()->user() !== null);
+    $is_draft = function($item) {
+      $page=null;
+      if (!empty($item['uuid_uri'])) {
+        $page=kirby()->page($item['uuid_uri']);
+      }
+      if (!$page && !empty($item['id'])) {
+        $page=kirby()->page($item['id']);
+      }
+      if (!$page) {
+        return FALSE;
+      }
+      foreach ($page->parents()->add($page) as $p) {
+        if ($p->isDraft()) {
+          return TRUE;
+        }
+      }
+      return FALSE;
+    };
+
+    // Leave out draft links, unless they are to be shown (see above).
+    // Keys are kept, the 'navigation' snippet and toNavigationStructure() do not rely on them.
+    $filter_drafts = function($items) use ($show_drafts, $is_draft) {
+      if ($show_drafts) {
+        return $items;
+      }
+      return array_filter($items, fn ($item) => !(is_array($item) && ($item['type'] ?? '')=='page' && $is_draft($item)));
+    };
+
     // Use anonymous recursive function to process child items
-    $process_item = function($item, $depth=1) use (&$process_item, $lang_code) {
+    $process_item = function($item, $depth=1) use (&$process_item, &$filter_drafts, $lang_code, $is_draft) {
       $item['depth']=$depth;
+      $item['isDraft']=$item['type']=='page' && $is_draft($item);
       // To help markup generation, set 'url', 'text', 'title'
       // and the optional 'anchor' according to the current language
       if ($item['type']=='page') {
@@ -63,6 +100,7 @@ return [
       // process child items as well, if any
       $item['isChildOpen']=FALSE;
       if (!empty($item['children'])) {
+        $item['children']=$filter_drafts($item['children']);
         foreach (array_keys($item['children']) as $key) {
           $item['children'][$key]=$process_item($item['children'][$key], $depth+1);
           // keep track whether any child item is active
@@ -74,6 +112,7 @@ return [
       return $item;
     };
     if (is_array($items) && $items) {
+      $items=$filter_drafts($items);
       foreach (array_keys($items) as $key) {
         $items[$key]=$process_item($items[$key]);
       }
